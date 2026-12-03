@@ -38,7 +38,7 @@
 	<properties>
 		<!-- (check for new versions:  mvn versions:display-property-updates )-->
 		<magnolia.version>6.4.12</magnolia.version>
-		<magnolia.ai.accelarator.version>3.2.2</magnolia.ai.accelarator.version>
+		<magnolia.ai.accelarator.version>3.3.0</magnolia.ai.accelarator.version>
 		<spring.version>7.1.0</spring.version>
 		<merkle.powernode.version>2.3.7</merkle.powernode.version>
 		<qrCodeGenerator.version>0.5.7</qrCodeGenerator.version>
