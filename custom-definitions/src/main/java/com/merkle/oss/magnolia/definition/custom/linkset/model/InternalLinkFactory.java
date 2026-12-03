@@ -52,9 +52,14 @@ public class InternalLinkFactory implements LinkModelFactory.LinkFactory {
 
 	@Override
 	public Optional<Link> create(final Locale locale, final Locale dialogLocale, final PowerNode node, final String name) {
-		return node.getProperty(name, singleTree ? localeProvider.getDefaultLocale(node) : dialogLocale, ValueConverter::getString)
-				.flatMap(identifier ->powerNodeService.getByIdentifier(RepositoryConstants.WEBSITE, identifier))
-				.map(targetPage -> create(locale, dialogLocale, node, targetPage, name));
+		return getTargetNode(dialogLocale, node, name).map(targetPage -> create(locale, dialogLocale, node, targetPage, name));
+	}
+
+	@Override
+	public Optional<PowerNode> getTargetNode(final Locale dialogLocale, final PowerNode node, final String name) {
+		return node
+				.getProperty(name, singleTree ? localeProvider.getDefaultLocale(node) : dialogLocale, ValueConverter::getString)
+				.flatMap(identifier -> powerNodeService.getByIdentifier(RepositoryConstants.WEBSITE, identifier));
 	}
 
 	protected Link create(final Locale locale, final Locale dialogLocale, final PowerNode node, final PowerNode targetPage, final String name) {

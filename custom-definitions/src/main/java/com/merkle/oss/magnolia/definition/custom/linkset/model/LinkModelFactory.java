@@ -5,9 +5,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 
-import jakarta.inject.Inject;
-
-
 import org.apache.commons.lang3.NotImplementedException;
 
 import com.merkle.oss.magnolia.definition.custom.configuration.LocaleProvider;
@@ -16,6 +13,8 @@ import com.merkle.oss.magnolia.definition.custom.linkset.LinkType;
 import com.merkle.oss.magnolia.definition.custom.linkset.model.util.LinkAnchorModifier;
 import com.merkle.oss.magnolia.powernode.PowerNode;
 import com.merkle.oss.magnolia.powernode.ValueConverter;
+
+import jakarta.inject.Inject;
 
 public class LinkModelFactory {
 	private final LocaleProvider localeProvider;
@@ -61,18 +60,34 @@ public class LinkModelFactory {
 		return node
 				.getChild(propertyName)
 				.flatMap(linkNode ->
-						linkNode.getProperty(LinkSetDefinitionBuilder.LINK_TYPE_PROPERTY, switchableFieldI18n ? dialogLocale : localeProvider.getDefaultLocale(node), ValueConverter::getString).flatMap(this::resolve).flatMap(linkType ->
+						getLinkType(dialogLocale, node, linkNode).flatMap(linkType ->
 								create(locale, dialogLocale, linkNode, linkType)
 						)
 				);
 	}
 
-	private Optional<Link> create(final Locale locale, final Locale dialogLocale, final PowerNode linkNode, final LinkType linkType) {
+	public Optional<PowerNode> getTargetNode(final PowerNode node, final String propertyName) {
+		return getTargetNode(localeProvider.getDefaultLocale(node), node, propertyName);
+	}
+	public Optional<PowerNode> getTargetNode(final Locale dialogLocale, final PowerNode node, final String propertyName) {
+		return node
+				.getChild(propertyName)
+				.flatMap(linkNode ->
+						getLinkType(dialogLocale, node, linkNode).flatMap(linkType ->
+								getLinkFactory(linkType).getTargetNode(dialogLocale, linkNode, linkType.getValue())
+						)
+				);
+	}
+
+    private Optional<Link> create(final Locale locale, final Locale dialogLocale, final PowerNode linkNode, final LinkType linkType) {
 		return getLinkFactory(linkType).create(locale, dialogLocale, linkNode, linkType.getValue()).map(extendedLink ->
 				wrapAnchor(extendedLink, dialogLocale, linkNode, linkType)
 		);
 	}
 
+	private Optional<LinkType> getLinkType(final Locale dialogLocale, final PowerNode node, final PowerNode linkNode) {
+		return linkNode.getProperty(LinkSetDefinitionBuilder.LINK_TYPE_PROPERTY, switchableFieldI18n ? dialogLocale : localeProvider.getDefaultLocale(node), ValueConverter::getString).flatMap(this::resolve);
+	}
 	private Optional<LinkType> resolve(final String type) {
 		return linkTypeResolvers.stream()
 				.map(resolver -> resolver.resolve(type))
@@ -98,5 +113,12 @@ public class LinkModelFactory {
 
 	public interface LinkFactory extends Predicate<LinkType> {
 		Optional<Link> create(Locale locale, Locale dialogLocale, PowerNode node, String propertyName);
+
+		/**
+		 * Returns the target node if there is one (internal / dam asset link)
+		 */
+		default Optional<PowerNode> getTargetNode(final Locale dialogLocale, final PowerNode node, final String propertyName) {
+			return Optional.empty();
+		}
 	}
 }
