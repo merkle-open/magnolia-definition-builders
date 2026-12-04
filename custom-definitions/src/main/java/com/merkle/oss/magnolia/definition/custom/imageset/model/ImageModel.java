@@ -32,6 +32,10 @@ public class ImageModel implements Serializable {
 		return src;
 	}
 
+    public ImageType getImageType() {
+        return imageType;
+    }
+
 	public Optional<String> getAltText() {
 		return Optional.ofNullable(altText);
 	}
