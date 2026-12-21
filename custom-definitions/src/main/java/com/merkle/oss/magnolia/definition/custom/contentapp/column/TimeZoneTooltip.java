@@ -29,7 +29,7 @@ public class TimeZoneTooltip implements DescriptionGenerator<Item> {
 
     @Override
     public String apply(final Item item) {
-        final Locale locale = Locale.forLanguageTag(MgnlContext.getUser().getLanguage());
+        final Locale locale = MgnlContext.getLocale();
         final String prefix = translationService.translate(new FixedLocaleProvider(locale), new String[] { "ui-admincentral.dateField.timeZone.label" });
         final String longInfo = zoneIdProvider.get().getDisplayName(TextStyle.NARROW, locale);
         return prefix + " " + longInfo;
