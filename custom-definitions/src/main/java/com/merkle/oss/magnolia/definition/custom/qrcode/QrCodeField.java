@@ -113,7 +113,7 @@ public class QrCodeField extends CustomField<String> {
 			qrCode.setEmptyContentAllowed(true);
 			qrCode.setContent(value);
 			final ByteArrayOutputStream stream = new ByteArrayOutputStream();
-			final SvgRenderer renderer = new SvgRenderer(stream, 1, Color.WHITE, Color.BLACK, true);
+			final SvgRenderer renderer = new SvgRenderer(stream, 1, Color.WHITE, Color.BLACK, true, 0);
 			renderer.render(qrCode);
 			return Optional.of(new ByteArrayInputStream(stream.toByteArray()));
 		} catch (final Exception e) {
@@ -130,7 +130,7 @@ public class QrCodeField extends CustomField<String> {
 			final ByteArrayOutputStream stream = new ByteArrayOutputStream();
 			final BufferedImage image = new BufferedImage(qrCode.getWidth() * magnification, qrCode.getHeight() * magnification, BufferedImage.TYPE_BYTE_GRAY);
 			final Graphics2D g2d = image.createGraphics();
-			final Java2DRenderer renderer = new Java2DRenderer(g2d, magnification, Color.WHITE, Color.BLACK);
+			final Java2DRenderer renderer = new Java2DRenderer(g2d, magnification, Color.WHITE, Color.BLACK, 0);
 			renderer.render(qrCode);
 			ImageIO.write(image, format, stream);
 			return Optional.of(new ByteArrayInputStream(stream.toByteArray()));
